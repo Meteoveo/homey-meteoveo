@@ -57,6 +57,7 @@
 <body class="homey-widget-full">
   <div id="root"></div>
   <script src="i18n.js"></script>
+  <script src="format.js"></script>
   <script type="text/javascript">
     function onHomeyReady(Homey) {
       const root = document.getElementById('root');
@@ -363,7 +364,7 @@
         root.textContent = '';
         const wrap = el('div', 'wrap');
         W = root.clientWidth || document.documentElement.clientWidth || 360;
-        H = W <= 400 ? W : Math.round(W * 0.75);
+        H = MV_RADAR_FORMAT.mapHeight(W, settings.format); // the map format setting (format.js)
         dpr = Math.min(2, window.devicePixelRatio || 1);
         const map = el('div', 'map'); map.style.height = H + 'px';
         wrap.append(map);
@@ -395,6 +396,9 @@
         controls.append(playBtn, timeline);
         wrap.append(controls, el('div', 'credit', t('credit')));
         root.append(wrap);
+        // A narrow map: the place name ends (ellipsis) before the legend instead of running under it.
+        // 10 px inset + 20 px padding on the place pill, 6 px gap, 10 px inset of the legend.
+        place.style.maxWidth = Math.max(48, W - legend.offsetWidth - 46) + 'px';
         frames = []; forecastBaseAt = undefined;
         mergeFrames(d);
         buildTimeline();
@@ -421,7 +425,7 @@
         }
         // The map's zoom and size go along, so the app can answer the newest frame's tiles with the lists.
         const w0 = root.clientWidth || document.documentElement.clientWidth || 360;
-        const h0 = w0 <= 400 ? w0 : Math.round(w0 * 0.75);
+        const h0 = MV_RADAR_FORMAT.mapHeight(w0, settings.format); // the same stage render() draws
         const q = `/radar?device=${encodeURIComponent(deviceId)}&zoom=${encodeURIComponent(settings.zoom || 'comarca')}&w=${w0}&h=${h0}`;
         try { d = await Homey.api('GET', q); } catch (err) { d = { state: 'unavailable' }; }
         if (d.state === 'ok') writeShell(d);

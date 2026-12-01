@@ -1730,6 +1730,56 @@
           ]
         },
         {
+          "id": "format",
+          "type": "dropdown",
+          "title": {
+            "en": "Map format",
+            "es": "Formato del mapa"
+          },
+          "hint": {
+            "en": "The shape of the map. Automatic is square in narrow columns and 4:3 in wide ones.",
+            "es": "La forma del mapa. Automático es cuadrado en columnas estrechas y 4:3 en las anchas."
+          },
+          "value": "auto",
+          "values": [
+            {
+              "id": "auto",
+              "title": {
+                "en": "Automatic",
+                "es": "Automático"
+              }
+            },
+            {
+              "id": "square",
+              "title": {
+                "en": "Square (1:1)",
+                "es": "Cuadrado (1:1)"
+              }
+            },
+            {
+              "id": "landscape",
+              "title": {
+                "en": "Landscape (4:3)",
+                "es": "Apaisado (4:3)"
+              }
+            },
+            {
+              "id": "wide",
+              "title": {
+                "en": "Wide (16:9)",
+                "es": "Panorámico (16:9)"
+              }
+            },
+            {
+              "id": "portrait",
+              "title": {
+                "en": "Portrait (3:4)",
+                "es": "Vertical (3:4)"
+              }
+            }
+          ]
+        },
+        {
           "id": "language",
           "type": "dropdown",
           "title": {

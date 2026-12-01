@@ -3,11 +3,12 @@
 // integration key (never printed, never committed). Usage:
 //   MV_RADAR_KEY_FILE=/path/key.json node scripts/widget-preview/render-radar.mjs [--lat 40.45 --lon 0.70 --name Vinaròs]
 //     [--zoom local|comarca|region] [--language auto|es|en|ca] [--lang es|en] [--widths 360,480] [--themes light,dark]
-//     [--frame last|first|rainy|<n>] [--previews]
+//     [--frame last|first|rainy|<n>] [--previews] [--formats auto,square,landscape,wide,portrait] [--out <dir>]
 //   Measurement without a key, against a fake API with realistic latency (--fake), through the same
 //   RadarTileSource the app uses; --legacy drives the pre-round-7 page from a saved copy with the old
 //   flat proxy (4 fetches at a time, no cache) for the before/after comparison:
 //   node scripts/widget-preview/render-radar.mjs --fake [--latency 120] [--rpc 30] [--legacy <dir>] [--runs 2]
+//   Screenshots against the fake API: --fake --shots (with the options above).
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -21,11 +22,10 @@ const require = createRequire(import.meta.url);
 const { MeteoVeoClient } = require(path.join(repo, 'lib', 'client.js'));
 const { TileCache, RadarTileSource, radarTilesFor } = require(path.join(repo, 'lib', 'tile-cache.js'));
 const widgetDir = path.join(repo, 'widgets', 'radar');
-const outDir = path.join(here, 'out');
-fs.mkdirSync(outDir, { recursive: true });
-
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf('--' + name); return i >= 0 ? args[i + 1] : def; };
+const outDir = path.resolve(opt('out', path.join(here, 'out')));
+fs.mkdirSync(outDir, { recursive: true });
 const fake = args.includes('--fake');
 const legacyDir = opt('legacy', null);
 const keyFile = process.env.MV_RADAR_KEY_FILE;
@@ -39,6 +39,8 @@ const lang = opt('lang', 'es');
 const widths = opt('widths', '360,480').split(',').map(Number);
 const themes = opt('themes', 'light,dark').split(',');
 const frameOpt = opt('frame', 'last');
+// The map format setting (widgets/radar/public/format.js); left out, the setting is not sent at all - as on a widget saved before it existed.
+const formats = opt('formats', '').split(',').filter(Boolean);
 const previews = args.includes('--previews');
 
 const fakeServer = fake ? await startFakeRadar({ latencyMs: Number(opt('latency', 120)), bearer: dev.key }) : null;
@@ -194,7 +196,8 @@ async function measure(browser, label) {
   return { first, all };
 }
 
-const browser = await chromium.launch();
+// MV_CHROME=/path/to/chrome: an installed Chrome instead of Playwright's own download.
+const browser = await chromium.launch(process.env.MV_CHROME ? { executablePath: process.env.MV_CHROME } : {});
 try {
   if (fake && !previews && !args.includes('--shots')) {
     const runs = Number(opt('runs', 2));
@@ -219,9 +222,9 @@ try {
       console.log('wrote', file);
     }
   } else {
-    for (const width of widths) for (const theme of themes) {
-      const tag = [zoom, theme, width, language === 'auto' ? lang : language, name.replace(/\W+/g, '').slice(0, 12)].join('-');
-      const r = await shoot(browser, { tag, width, dark: theme === 'dark', settings: { zoom, language } });
+    for (const format of formats.length ? formats : [null]) for (const width of widths) for (const theme of themes) {
+      const tag = [zoom, ...(format ? [format] : []), theme, width, language === 'auto' ? lang : language, name.replace(/\W+/g, '').slice(0, 12)].join('-');
+      const r = await shoot(browser, { tag, width, dark: theme === 'dark', settings: { zoom, language, ...(format ? { format } : {}) } });
       const summary = r.frames.map((f) => (f.kind === 'fc' ? 'F' : 'o') + (f.status === 'ready' ? (f.painted ? '' : '.') : f.status === 'missing' ? 'x' : '?')).join('');
       // o = observed frame with echo, o. = observed frame painted empty, F = forecast with echo, x = failed
       console.log(tag, r.height + 'px', summary, path.relative(repo, r.file));
