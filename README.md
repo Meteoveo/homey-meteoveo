@@ -13,7 +13,7 @@ Hyperlocal weather for Spain in Homey: next-hour rain, current conditions, AEMET
 |---|---|
 | When | Rain is on its way (token: minutes) · It started raining · It stopped raining · A weather warning is issued · The weather changed |
 | And | It will rain within 10/20/30/60/120 minutes · A warning of level … or higher is active |
-| Then | Send temperature / humidity / station pressure / wind speed / wind gust / wind direction / rain today / solar radiation · Update the forecast now |
+| Then | Send temperature / humidity / absolute or sea-level pressure / wind speed / wind gust / wind direction / rain today / solar radiation · Update the forecast now |
 
 ## Development
 
