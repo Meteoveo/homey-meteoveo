@@ -6,5 +6,9 @@
   "0.1.1": {
     "en": "First public release: next-hour rain, our own 3-hour forecast, current conditions, AEMET warnings, Flow cards, two dashboard widgets (forecast and radar), and your weather station's readings sent to MeteoVeo with Flow cards.",
     "es": "Primera versión pública: lluvia de la próxima hora, nuestra previsión de las próximas 3 horas, las condiciones actuales, avisos de AEMET, tarjetas de Flow, dos widgets para el panel (previsión y radar) y las medidas de tu estación enviadas a MeteoVeo con tarjetas de Flow."
+  },
+  "0.1.2": {
+    "en": "Radar widget: choose the map format (square, landscape, wide or portrait). New Flow card to send sea-level pressure from your weather station.",
+    "es": "Widget del radar: elige el formato del mapa (cuadrado, apaisado, panorámico o vertical). Nueva tarjeta de Flow para enviar la presión a nivel del mar de tu estación."
   }
 }
