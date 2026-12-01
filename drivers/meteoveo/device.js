@@ -9,7 +9,7 @@ const { dailyCapabilityValues, dayForecast, precipChance } = require('../../lib/
 const {
   comfortCapabilityValues, maxGustWithin, isSunny, tropicalNight, coolerOutside, warningNotice,
 } = require('../../lib/comfort');
-const { buildWuParams, freshReadings } = require('../../lib/wu');
+const { buildWuParams, freshReadings, recordReading } = require('../../lib/wu');
 const { upgradeStationStore } = require('../../lib/pairing');
 const { initialLightningState, nextLightningState, compass, lightningWithin, lightningCapability } = require('../../lib/lightning');
 
@@ -381,7 +381,8 @@ class MeteoVeoDevice extends Homey.Device {
 
   async report(measurement, value, unit) {
     if (!this.getStoreValue('station')) throw new Error(this.homey.__('errors.no_station'));
-    this._readings[measurement] = { value: Number(value), unit, at: Date.now() };
+    // One pressure slot: the absolute and the sea-level card replace each other.
+    this._readings = recordReading(this._readings, measurement, { value: Number(value), unit, at: Date.now() });
   }
 
   async _uploadOnce() {

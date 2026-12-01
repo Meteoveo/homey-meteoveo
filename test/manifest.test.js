@@ -73,3 +73,81 @@ test('the generated app.json carries the radar widget settings as composed', () 
   const compose = JSON.parse(read('widgets/radar/widget.compose.json'));
   assert.deepEqual(JSON.parse(read('app.json')).widgets.radar.settings, compose.settings);
 });
+
+// The "Send … to MeteoVeo" cards and their runners (lib/reports.js) are one
+// list: a card without a runner fails silently in the user's Flow, a runner
+// without a card crashes the app at start.
+const flowActions = () => JSON.parse(read('drivers/meteoveo/driver.flow.compose.json')).actions;
+
+test('every report card has a runner and every runner a card, for a known measurement and unit', () => {
+  const { REPORTS } = require('../lib/reports');
+  const { MEASUREMENTS } = require('../lib/wu');
+  const cards = flowActions().map((a) => a.id).filter((id) => id.startsWith('report_'));
+  assert.deepEqual([...cards].sort(), Object.keys(REPORTS).sort());
+  for (const [cardId, [measurement, unit]] of Object.entries(REPORTS)) {
+    const m = MEASUREMENTS.find((x) => x.key === measurement);
+    assert.ok(m, `${cardId}: ${measurement} is not in MEASUREMENTS`);
+    assert.ok(unit in m.converters, `${cardId}: no converter for ${unit}`);
+  }
+});
+
+// ADR-0829, amendment 2026-12-01 (2): the pressure type is a second Flow card.
+test('the existing pressure card keeps its id and argument; only its wording changes', () => {
+  const { REPORTS } = require('../lib/reports');
+  const card = flowActions().find((a) => a.id === 'report_pressure');
+  assert.ok(card, 'report_pressure');
+  assert.deepEqual(card.args.map((a) => a.name), ['value']);
+  assert.deepEqual(REPORTS.report_pressure, ['pressure', 'hPa']);
+  assert.deepEqual(card.title, { en: 'Send absolute pressure to MeteoVeo', es: 'Enviar presión absoluta a MeteoVeo' });
+  assert.deepEqual(card.titleFormatted, {
+    en: 'Send absolute pressure [[value]] hPa to MeteoVeo',
+    es: 'Enviar presión absoluta [[value]] hPa a MeteoVeo',
+  });
+  assert.deepEqual(card.hint, {
+    en: "The pressure as the sensor measures it at your station's height (absolute or station pressure). If your station only gives sea-level pressure, use the other card. Not sure which one you have? Absolute pressure drops about 12 hPa for every 100 m of altitude; sea-level pressure always stays around 1013 hPa.",
+    es: 'La presión tal como la mide el sensor a la altura de tu estación (presión absoluta o de estación). Si tu estación solo da la presión a nivel del mar, usa la otra tarjeta. ¿No sabes cuál tienes? La presión absoluta baja unos 12 hPa por cada 100 m de altitud; la del nivel del mar ronda siempre los 1013 hPa.',
+  });
+});
+
+test('the sea-level pressure card follows the absolute one and sends baromin', () => {
+  const { REPORTS } = require('../lib/reports');
+  const { MEASUREMENTS } = require('../lib/wu');
+  const actions = flowActions();
+  const at = actions.findIndex((a) => a.id === 'report_pressure');
+  const card = actions[at + 1];
+  assert.equal(card && card.id, 'report_pressure_sea_level');
+  assert.deepEqual(REPORTS.report_pressure_sea_level, ['pressure_sea_level', 'hPa']);
+  assert.equal(MEASUREMENTS.find((m) => m.key === 'pressure_sea_level').field, 'baromin');
+  assert.deepEqual(card.title, { en: 'Send sea-level pressure to MeteoVeo', es: 'Enviar presión a nivel del mar a MeteoVeo' });
+  assert.deepEqual(card.titleFormatted, {
+    en: 'Send sea-level pressure [[value]] hPa to MeteoVeo',
+    es: 'Enviar presión a nivel del mar [[value]] hPa a MeteoVeo',
+  });
+  assert.deepEqual(card.hint, {
+    en: 'The pressure already reduced to sea level (relative pressure), the one weather apps and many stations show. Use only one of the two pressure cards.',
+    es: 'La presión ya corregida al nivel del mar (presión relativa), la que muestran las apps del tiempo y muchas estaciones. Usa solo una de las dos tarjetas de presión.',
+  });
+  assert.equal(card.args.length, 1);
+  const [value] = card.args;
+  assert.equal(value.name, 'value');
+  assert.equal(value.type, 'number');
+  assert.equal(value.min, 850);
+  assert.equal(value.max, 1100);
+  assert.equal(value.step, 0.1);
+  assert.deepEqual(value.title, { en: 'Value', es: 'Valor' });
+});
+
+test('every report card has an English and a Spanish title, formatted title and hint', () => {
+  for (const card of flowActions().filter((a) => a.id.startsWith('report_'))) {
+    for (const field of ['title', 'titleFormatted', 'hint']) {
+      for (const lang of ['en', 'es']) assert.ok(String((card[field] || {})[lang] || '').trim(), `${card.id}.${field}.${lang}`);
+    }
+  }
+});
+
+test('the generated app.json carries the two pressure cards as composed', () => {
+  const ids = JSON.parse(read('app.json')).flow.actions.map((a) => a.id);
+  const at = ids.indexOf('report_pressure');
+  assert.ok(at >= 0);
+  assert.equal(ids[at + 1], 'report_pressure_sea_level');
+});

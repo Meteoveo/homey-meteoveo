@@ -950,22 +950,50 @@
     {
       "id": "report_pressure",
       "title": {
-        "en": "Send station pressure to MeteoVeo",
-        "es": "Enviar presión de la estación a MeteoVeo"
+        "en": "Send absolute pressure to MeteoVeo",
+        "es": "Enviar presión absoluta a MeteoVeo"
       },
       "titleFormatted": {
-        "en": "Send station pressure [[value]] hPa to MeteoVeo",
-        "es": "Enviar presión de la estación [[value]] hPa a MeteoVeo"
+        "en": "Send absolute pressure [[value]] hPa to MeteoVeo",
+        "es": "Enviar presión absoluta [[value]] hPa a MeteoVeo"
       },
       "hint": {
-        "en": "Forwards a reading from your own weather station to your MeteoVeo station.",
-        "es": "Envía una medida de tu propia estación a tu estación de MeteoVeo."
+        "en": "The pressure as the sensor measures it at your station's height (absolute or station pressure). If your station only gives sea-level pressure, use the other card. Not sure which one you have? Absolute pressure drops about 12 hPa for every 100 m of altitude; sea-level pressure always stays around 1013 hPa.",
+        "es": "La presión tal como la mide el sensor a la altura de tu estación (presión absoluta o de estación). Si tu estación solo da la presión a nivel del mar, usa la otra tarjeta. ¿No sabes cuál tienes? La presión absoluta baja unos 12 hPa por cada 100 m de altitud; la del nivel del mar ronda siempre los 1013 hPa."
       },
       "args": [
         {
           "name": "value",
           "type": "number",
           "min": 500,
+          "max": 1100,
+          "step": 0.1,
+          "title": {
+            "en": "Value",
+            "es": "Valor"
+          }
+        }
+      ]
+    },
+    {
+      "id": "report_pressure_sea_level",
+      "title": {
+        "en": "Send sea-level pressure to MeteoVeo",
+        "es": "Enviar presión a nivel del mar a MeteoVeo"
+      },
+      "titleFormatted": {
+        "en": "Send sea-level pressure [[value]] hPa to MeteoVeo",
+        "es": "Enviar presión a nivel del mar [[value]] hPa a MeteoVeo"
+      },
+      "hint": {
+        "en": "The pressure already reduced to sea level (relative pressure), the one weather apps and many stations show. Use only one of the two pressure cards.",
+        "es": "La presión ya corregida al nivel del mar (presión relativa), la que muestran las apps del tiempo y muchas estaciones. Usa solo una de las dos tarjetas de presión."
+      },
+      "args": [
+        {
+          "name": "value",
+          "type": "number",
+          "min": 850,
           "max": 1100,
           "step": 0.1,
           "title": {

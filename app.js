@@ -4,23 +4,13 @@ const Homey = require('homey');
 const { MeteoVeoClient } = require('./lib/client');
 const { normalizeLayout, layoutKey } = require('./lib/widget-layout');
 const { TileCache, RadarTileSource, radarTilesFor } = require('./lib/tile-cache');
+const { REPORTS } = require('./lib/reports');
 
 /** A dashboard that asked for the radar this recently keeps its tiles warm. */
 const RADAR_WARM_WINDOW_MS = 20 * 60000;
 const RADAR_WARM_EVERY_MS = 5 * 60000;
 /** The frame lists change every 10 minutes; a dashboard opening within a minute reuses them. */
 const RADAR_LISTS_TTL_MS = 60000;
-
-const REPORTS = {
-  report_temperature: ['temperature', '°C'],
-  report_humidity: ['humidity', '%'],
-  report_pressure: ['pressure', 'hPa'],
-  report_wind_speed: ['wind_speed', 'km/h'],
-  report_wind_gust: ['wind_gust', 'km/h'],
-  report_wind_direction: ['wind_direction', '°'],
-  report_daily_rain: ['daily_rain', 'mm'],
-  report_solar_radiation: ['solar_radiation', 'W/m²'],
-};
 
 class MeteoVeoApp extends Homey.App {
   async onInit() {
